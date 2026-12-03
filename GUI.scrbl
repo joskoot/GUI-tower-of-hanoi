@@ -456,8 +456,8 @@ Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
  #:sep (hspace 2)]
 
 @Interaction*[
- (define (exp2 n        ) (expt   2 n))
- (define (mod2 n        ) (modulo n 2))
+ (define (exp2 n        ) (arithmetic-shift 1 n))
+ (define (mod2 n        ) (bitwise-and n 1))
  (define (mod3 n        ) (modulo n 3))
  (define (pari n        ) (add1 (mod2 (add1 n))))
  (define (rotd   h d f t) (mod3 (* (- t f) (pari (- h d)))))
@@ -500,9 +500,9 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{t}:
 
 @Interaction*[
- (define (exp3 n) (expt   3 n))
- (define (mod3 n) (modulo n 3))
- (define (mod4 n) (modulo n 4))
+ (define (exp3 n)       (* (max n 1) (arithmetic-shift 1 n)))
+ (define (mod3 n)       (modulo      n 3))
+ (define (mod4 n)       (bitwise-and n 3))
  (define (thrd m   f t) (if (odd? m) t f))
  (define (onto m h f t) (posi m (disk m) f t))
  (define (from m h f t) (- 3 (onto m h f t) (thrd m f t)))
