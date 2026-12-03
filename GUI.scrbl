@@ -482,11 +482,14 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
      (define N-Avogadro #e6.02214076e23)
      (define f 0)
      (define t 2)
+     (printf "Number of disks  : ~s~n" h)
+     (printf "Starting peg     : ~s~n" f)
+     (printf "Destination peg  : ~s~n" t)
      (printf "Length of the whole path: ~s~n" (sub1 (expt 2 h)))
-     (printf "Disk     : ~s~n" (disk N-Avogadro))
-     (printf "From peg : ~s~n" (from N-Avogadro h f t))
-     (printf "Onto peg : ~s~n" (onto N-Avogadro h f t))
-     (printf "Thrd peg : ~s~n" (thrd N-Avogadro h f t))
+     (printf "Disk to be moved : ~s~n" (disk N-Avogadro))
+     (printf "From peg         : ~s~n" (from N-Avogadro h f t))
+     (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
+     (printf "Thrd peg         : ~s~n" (thrd N-Avogadro h f t))
      (printf "Positions of the disks in the resulting distribution~n")
      (printf "of disks in increasing order their sizes~n")
      (for ((d (in-range 80)))
@@ -507,6 +510,11 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
  (define (onto m h f t) (posi m (disk m) f t))
  (define (from m h f t) (- 3 (onto m h f t) (thrd m f t)))
  (define (disk m) (if (zero? (mod3 m)) (add1 (disk (quotient m 3))) 0))
+ (code:comment " ")
+ (code:comment "(disk m) is recursive.")
+ (code:comment #,(list "It is possible, to make it non-recursive. "
+                   @elemref["nonrrec-disk"]{See below}))
+ (code:comment " ")
 
  (define (posi m d f t)
    (case (mod4 (mcnt m d))
@@ -518,7 +526,8 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
    (+
      (* 2 (quotient m (exp3 (add1 d))))
      (mod3 (quotient m (exp3 d)))))]
- @ignore[@Interaction*[
+
+@ignore[@Interaction*[
  (define (exp3 n)       (* (max n 1) (arithmetic-shift 1 n)))
  (define (mod3 n)       (modulo      n 3))
  (define (mod4 n)       (bitwise-and n 3))
@@ -542,14 +551,14 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
      (* 2  (quotient m (exp3 (add1 d))))
      (mod3 (quotient m (exp3 d)))))]]
 
- @elemtag["nonrrec-disk" ""]
- Below a non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
- as non-recursive.
+@elemtag["nonrrec-disk" ""]
+Below a non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
+as non-recursive.
 
- @note{Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
-  but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.}
+@note{Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
+ but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.}
 
- @racketblock[
+@racketblock[
  (define (disk m)
    (let*
      ((log3 (inexact->exact (log 3)))
@@ -558,22 +567,25 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
       (lowest-power-3 (gcd m upper-bound)))
      (round (inexact->exact (/ (log lowest-power-3) log3)))))]
 
- The following example resembles the one for the shortest path,
- but the differences are such that making a procedure that can handle both examples
- would make the code less easy to read.
+The following example resembles the one for the shortest path,
+but the differences are such that making a procedure that can handle both examples
+would make the code less easy to read.
 
- @Interaction*[
+@Interaction*[
  (time
    (begin
      (define h 80)
      (define N-Avogadro #e6.02214076e23)
      (define f 0)
      (define t 2)
+     (printf "Number of disks  : ~s~n" h)
+     (printf "Starting peg     : ~s~n" f)
+     (printf "Destination peg  : ~s~n" t)
      (printf "Length of the whole path: ~s~n" (sub1 (expt 3 h)))
-     (printf "Disk     : ~s~n" (disk N-Avogadro))
-     (printf "From peg : ~s~n" (from N-Avogadro h f t))
-     (printf "Onto peg : ~s~n" (onto N-Avogadro h f t))
-     (printf "Thrd peg : ~s~n" (thrd N-Avogadro   f t))
+     (printf "Disk to be moved : ~s~n" (disk N-Avogadro))
+     (printf "From peg         : ~s~n" (from N-Avogadro h f t))
+     (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
+     (printf "Thrd peg         : ~s~n" (thrd N-Avogadro   f t))
      (printf "Positions of the disks in the resulting distribution~n")
      (printf "of disks in increasing order their sizes~n")
      (for ((d (in-range 80)))
@@ -581,32 +593,32 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
        (printf "~s" (posi N-Avogadro d f t)))
      (printf "~nTimes in ms: ")))]
 
- The formulas are used for button @seclink["Compute"]{compute} only.
- When walking a whole path, recursion is faster because it can use information about
- what happened during previous moves,
- but when wanting the information for one move only, for example
- move 6.02214076×10@↑{23}
- @hyperlink["https://en.wikipedia.org/wiki/Avogadro_constant"]{(Avogadro's number)}
- for a tower of 80 disks,
- the formulas produce results instantaneously without the need to pass along previous moves.
- See the @elemref["example"]{examples above}.
+The formulas are used for button @seclink["Compute"]{compute} only.
+When walking a whole path, recursion is faster because it can use information about
+what happened during previous moves,
+but when wanting the information for one move only, for example
+move 6.02214076×10@↑{23}
+@hyperlink["https://en.wikipedia.org/wiki/Avogadro_constant"]{(Avogadro's number)}
+for a tower of 80 disks,
+the formulas produce results instantaneously without the need to pass along previous moves.
+See the @elemref["example"]{examples above}.
 
- @subsection{Counting distributions}
+@subsection{Counting distributions}
 
- Let h be the number of disks, h≥3.
- A distribution of these h disks can have one or two empty pegs.
- Obviously there are three distributions with two empty pegs.
- There are three ways to select two pegs out of three
- and 2@↑{h} ways to distribute the disks among these two pegs.
- However, two of these distributions leave the other peg empty.
- Hence given a selection of the two pegs we find @nb{2@↑{h}@(minus)2} distributions and
- because the two pegs can be chosen in three ways, we find a total of @nb{3(2@↑{h}@(minus)2)}
- distributions with one peg empty.
- @nb{The total} number of distributions is 3@↑{h}. Hence there are
- @nb{3@↑{h}@(minus)3(2@↑{h}@(minus)2)@(minus)3} distributions without empty peg.
- Contemplating separately all distributions for h=1 and h=2,
- the formulas appear to be correct for these two cases too,
- although this does not follow from the above deduction.
+Let h be the number of disks, h≥3.
+A distribution of these h disks can have one or two empty pegs.
+Obviously there are three distributions with two empty pegs.
+There are three ways to select two pegs out of three
+and 2@↑{h} ways to distribute the disks among these two pegs.
+However, two of these distributions leave the other peg empty.
+Hence given a selection of the two pegs we find @nb{2@↑{h}@(minus)2} distributions and
+because the two pegs can be chosen in three ways, we find a total of @nb{3(2@↑{h}@(minus)2)}
+distributions with one peg empty.
+@nb{The total} number of distributions is 3@↑{h}. Hence there are
+@nb{3@↑{h}@(minus)3(2@↑{h}@(minus)2)@(minus)3} distributions without empty peg.
+Contemplating separately all distributions for h=1 and h=2,
+the formulas appear to be correct for these two cases too,
+although this does not follow from the above deduction.
 
- @bold{@larger{@larger{The end}}}
- @(collect-garbage)
+@bold{@larger{@larger{The end}}}
+@(collect-garbage)
