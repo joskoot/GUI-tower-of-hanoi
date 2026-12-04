@@ -476,31 +476,33 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 @tt{posi} computes the position of disk @tt{d} after move @tt{m}.
                                         
 @Interaction*[
- (require format/fmt)
- (define format1 (fmt 'current "L17DXR2 W/"))
- (define format2 (fmt 'current "L24DXR25W/"))
+ (define (printer fmt datum n)
+   (define str (format "~s" datum))
+   (printf fmt
+     (string-append
+       (make-string (- n (string-length str)) #\space)
+       str)))
  (time
-   (begin
-     (define h 80)
-     (define N-Avogadro #e6.02214076e23)
-     (define f 0)
-     (define t 2)
-     (format2 "Move number             :" N-Avogadro)
-     (format2 "Length of the whole path:" (sub1 (expt 2 h)))
-     (format1 "Number of disks  :" h)
-     (format1 "Starting peg     :" f)
-     (format1 "Destination peg  :" t)
-     (format1 "Disk to be moved :" (disk N-Avogadro))
-     (format1 "From peg         :" (from N-Avogadro h f t))
-     (format1 "Onto peg         :" (onto N-Avogadro h f t))
-     (format1 "Thrd peg         :" (thrd N-Avogadro h f t))
-     (printf "Positions of the disks in the resulting distribution~n")
-     (printf "of disks in increasing order their sizes~n")
-     (for ((d (in-range 80)))
-       (when (= d 40) (newline))
-       (printf "~s" (posi N-Avogadro h d f t)))
-     (newline)
-     (printf "~nTimes in ms: ")))]
+   (define h 80)
+   (define N-Avogadro #e6.02214076e23)
+   (define f 0)
+   (define t 2)
+   (printer "Move number              : ~a~n" N-Avogadro        25)
+   (printer "Length of the whole path : ~a~n" (sub1 (expt 2 h)) 25)
+   (printer "Number of disks  : ~a~n" h                       2)
+   (printer "Starting peg     : ~a~n" f                       2)
+   (printer "Destination peg  : ~a~n" t                       2)
+   (printer "Disk to be moved : ~a~n" (disk N-Avogadro)       2)
+   (printer "From peg         : ~a~n" (from N-Avogadro h f t) 2)
+   (printer "Onto peg         : ~a~n" (onto N-Avogadro h f t) 2)
+   (printer "Thrd peg         : ~a~n" (thrd N-Avogadro h f t) 2)
+   (printf "Positions of the disks in the resulting distribution~n")
+   (printf "of disks in increasing order their sizes~n")
+   (for ((d (in-range 80)))
+     (when (= d 40) (newline))
+     (printf "~s" (posi N-Avogadro h d f t)))
+   (newline)
+   (printf "~nTimes in ms: "))]
 
 @(reset-Interaction*)
 
@@ -531,30 +533,6 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
      (* 2 (quotient m (exp3 (add1 d))))
      (mod3 (quotient m (exp3 d)))))]
 
-@ignore[@Interaction*[
- (define (exp3 n)       (* (max n 1) (arithmetic-shift 1 n)))
- (define (mod3 n)       (modulo      n 3))
- (define (mod4 n)       (bitwise-and n 3))
- (define (thrd m   f t) (if (odd? m) t f))
- (define (onto m h f t) (posi m (disk m) f t))
- (define (from m h f t) (- 3 (onto m h f t) (thrd m f t)))
- (define (disk m) (if (zero? (mod3 m)) (add1 (disk (quotient m 3))) 0))
- (code:comment " ")
- (code:comment "(disk m) is recursive.")
- (code:comment #,(list "It is possible, to make it non-recursive. "
-                   @elemref["nonrrec-disk"]{See below}))
- (code:comment " ")
- (define (posi m d f t)
-   (case (mod4 (mcnt m d))
-     ((0) f)
-     ((1 3) (- 3 f t))
-     ((2) t)))
- (code:comment " ")
- (define (mcnt m d)
-   (+
-     (* 2  (quotient m (exp3 (add1 d))))
-     (mod3 (quotient m (exp3 d)))))]]
-
 @elemtag["nonrrec-disk" ""]
 Below a non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
 as non-recursive.
@@ -576,30 +554,32 @@ but the differences are such that making a procedure that can handle both exampl
 would make the code less easy to read.
 
 @Interaction*[
- (require format/fmt)
- (define format1 (fmt 'current "L24DXR39W/"))
- (define format2 (fmt 'current "L17DXR2 W/"))
+ (define (printer fmt datum n)
+   (define str (format "~s" datum))
+   (printf fmt
+     (string-append
+       (make-string (- n (string-length str)) #\space)
+       str)))
  (time
-   (begin
-     (define h 80)
-     (define N-Avogadro #e6.02214076e23)
-     (define f 0)
-     (define t 2)
-     (format1 "Move number             :" N-Avogadro)
-     (format1 "Length of the whole path:" (sub1 (expt 3 h)))
-     (format2 "Number of disks  :" h)
-     (format2 "Starting peg     :" f)
-     (format2 "Destination peg  :" t)
-     (format2 "Disk to be moved :" (disk N-Avogadro))
-     (format2 "From peg         :" (from N-Avogadro h f t))
-     (format2 "Onto peg         :" (onto N-Avogadro h f t))
-     (format2 "Thrd peg         :" (thrd N-Avogadro   f t))
-     (printf "Positions of the disks in the resulting distribution~n")
-     (printf "of disks in increasing order their sizes~n")
-     (for ((d (in-range 80)))
-       (when (= d 40) (newline))
-       (printf "~s" (posi N-Avogadro d f t)))
-     (printf "~nTimes in ms: ")))]
+   (define h 80)
+   (define N-Avogadro #e6.02214076e23)
+   (define f 0)
+   (define t 2)
+   (printer "Move number              : ~a~n" N-Avogadro        39)
+   (printer "Length of the whole path : ~a~n" (sub1 (expt 3 h)) 39)
+   (printer "Number of disks  : ~a~n" h                       2)
+   (printer "Starting peg     : ~a~n" f                       2)
+   (printer "Destination peg  : ~a~n" t                       2)
+   (printer "Disk to be moved : ~a~n" (disk N-Avogadro)       2)
+   (printer "From peg         : ~a~n" (from N-Avogadro h f t) 2)
+   (printer "Onto peg         : ~a~n" (onto N-Avogadro h f t) 2)
+   (printer "Thrd peg         : ~a~n" (thrd N-Avogadro   f t) 2)
+   (printf "Positions of the disks in the resulting distribution~n")
+   (printf "of disks in increasing order their sizes~n")
+   (for ((d (in-range 80)))
+     (when (= d 40) (newline))
+     (printf "~s" (posi N-Avogadro d f t)))
+   (printf "~nTimes in ms: "))]
 
 The formulas are used for button @seclink["Compute"]{compute} only.
 When walking a whole path, recursion is faster because it can use information about
