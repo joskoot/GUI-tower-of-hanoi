@@ -272,7 +272,7 @@
 (define gray             (make-rgb 0.55 0.55 0.55)                 )
 (define red              (make-rgb 1.00 0.00 0.00)                 )
 (define green            (make-rgb 0.00 0.80 0.00)                 )
-(define blue             (make-rgb 00.0 0.00 1.00)                 )
+(define blue             (make-rgb 0.00 0.00 1.00)                 )
 
 (define (draw-warn1/warn2)
   ((draw-string viewport) posn-warn1 str-warn1 red)

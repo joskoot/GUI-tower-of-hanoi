@@ -476,20 +476,24 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 @tt{posi} computes the position of disk @tt{d} after move @tt{m}.
                                         
 @Interaction*[
+ (require format/fmt)
+ (define format1 (fmt 'current "L17DXR2 W/"))
+ (define format2 (fmt 'current "L24DXR25W/"))
  (time
    (begin
      (define h 80)
      (define N-Avogadro #e6.02214076e23)
      (define f 0)
      (define t 2)
-     (printf "Number of disks  : ~s~n" h)
-     (printf "Starting peg     : ~s~n" f)
-     (printf "Destination peg  : ~s~n" t)
-     (printf "Length of the whole path: ~s~n" (sub1 (expt 2 h)))
-     (printf "Disk to be moved : ~s~n" (disk N-Avogadro))
-     (printf "From peg         : ~s~n" (from N-Avogadro h f t))
-     (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
-     (printf "Thrd peg         : ~s~n" (thrd N-Avogadro h f t))
+     (format2 "Move number             :" N-Avogadro)
+     (format2 "Length of the whole path:" (sub1 (expt 2 h)))
+     (format1 "Number of disks  :" h)
+     (format1 "Starting peg     :" f)
+     (format1 "Destination peg  :" t)
+     (format1 "Disk to be moved :" (disk N-Avogadro))
+     (format1 "From peg         :" (from N-Avogadro h f t))
+     (format1 "Onto peg         :" (onto N-Avogadro h f t))
+     (format1 "Thrd peg         :" (thrd N-Avogadro h f t))
      (printf "Positions of the disks in the resulting distribution~n")
      (printf "of disks in increasing order their sizes~n")
      (for ((d (in-range 80)))
@@ -503,9 +507,9 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{t}:
 
 @Interaction*[
- (define (exp3 n      ) (expt   3 n))
- (define (mod3 n      ) (modulo n 3))
- (define (mod4 n      ) (modulo n 4))
+ (define (exp3 n      ) (expt        3 n))
+ (define (mod3 n      ) (modulo      n 3))
+ (define (mod4 n      ) (bitwise-and n 3))
  (define (thrd m   f t) (if (odd? m) t f))
  (define (onto m h f t) (posi m (disk m) f t))
  (define (from m h f t) (- 3 (onto m h f t) (thrd m f t)))
@@ -572,20 +576,24 @@ but the differences are such that making a procedure that can handle both exampl
 would make the code less easy to read.
 
 @Interaction*[
+ (require format/fmt)
+ (define format1 (fmt 'current "L24DXR39W/"))
+ (define format2 (fmt 'current "L17DXR2 W/"))
  (time
    (begin
      (define h 80)
      (define N-Avogadro #e6.02214076e23)
      (define f 0)
      (define t 2)
-     (printf "Number of disks  : ~s~n" h)
-     (printf "Starting peg     : ~s~n" f)
-     (printf "Destination peg  : ~s~n" t)
-     (printf "Length of the whole path: ~s~n" (sub1 (expt 3 h)))
-     (printf "Disk to be moved : ~s~n" (disk N-Avogadro))
-     (printf "From peg         : ~s~n" (from N-Avogadro h f t))
-     (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
-     (printf "Thrd peg         : ~s~n" (thrd N-Avogadro   f t))
+     (format1 "Move number             :" N-Avogadro)
+     (format1 "Length of the whole path:" (sub1 (expt 3 h)))
+     (format2 "Number of disks  :" h)
+     (format2 "Starting peg     :" f)
+     (format2 "Destination peg  :" t)
+     (format2 "Disk to be moved :" (disk N-Avogadro))
+     (format2 "From peg         :" (from N-Avogadro h f t))
+     (format2 "Onto peg         :" (onto N-Avogadro h f t))
+     (format2 "Thrd peg         :" (thrd N-Avogadro   f t))
      (printf "Positions of the disks in the resulting distribution~n")
      (printf "of disks in increasing order their sizes~n")
      (for ((d (in-range 80)))
