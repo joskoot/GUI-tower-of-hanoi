@@ -355,7 +355,9 @@ This solution is unique, all other solutions requiring more moves.
 
 The algorithm to move the disks such as to pass every
 distribution of disks exactly once is simple too.
-It takes @nb{@tt{3@superscript{h}@(minus)1}} moves.
+Let @tt{a(h)} be the number of moves required for @tt{h} disks.
+We have @nb{@tt{a(1) = 2}} and @nb{@tt{a(h+1) = 3a(h)+2}} and hence
+@nb{@tt{a(h) =  3@superscript{h}@(minus)1}}.
 
 @inset{
  @Interaction*[
@@ -366,9 +368,9 @@ It takes @nb{@tt{3@superscript{h}@(minus)1}} moves.
        (define h-1 (sub1 h))
        (define r (- 3 f t))
        (long-path h-1 f t)
-       (move-disk  h-1 f r)
+       (move-disk h-1 f r)
        (long-path h-1 t f)
-       (move-disk  h-1 r t)
+       (move-disk h-1 r t)
        (long-path h-1 f t)))
    (long-path h f t))
  (code:comment " ")
