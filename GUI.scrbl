@@ -322,21 +322,39 @@ This solution is unique, all other solutions requiring more moves.
 @inset{
  @Interaction*[
  (require (only-in racket ~r))
- (code:comment "h     : height")
- (code:comment "f     : from peg")
- (code:comment "t     : to peg")
- (code:comment "r     : third peg")
- (code:comment "h-1   : h-1 smaller disks, also disk to be moved")
- (code:comment "distr : distribution of disks in order of increasing size")
+ (code:comment "pegs  are numbered 0, 1 and 2.")
+ (code:comment "disks are numbered 0 up to but not including h.")
+ (code:comment "h       : height.")
+ (code:comment "f       : from peg.")
+ (code:comment "t       : to peg.")
+ (code:comment "r       : third peg.")
+ (code:comment "h-1     : number of disks smaller than the largest one,")
+ (code:comment "        : also ordinal of the disk to be moved.")
+ (code:comment "distr   : distribution of disks in order of increasing size.")
+ (code:comment "history : list of all distributions passed,")
+ (code:comment "        : initial distribution included.")
  (define distr      "yet to be initialized")
  (define move-count "yet to be initialized")
+ (define history    "yet to be initialized")
+ (define (check-history expected-path-length)
+   (define length-error-msg
+     "incorrect move-count: ~s\nshould be ~s")
+   (cond
+     ((check-duplicates history)
+      (error 'long-path "self-crossing path"))
+     ((not (= move-count expected-path-length))
+      (error 'long-path length-error-msg move-count n))
+     (else (printf "OK: path-length ok~n")
+       (printf "OK: no self-crossing detected~n"))))
  (define (initialize h f)
    (set! distr (make-vector h f))
+   (set! history (list (vector->list distr)))
    (set! move-count 0)
    (printf " ~n   Initial distribution of disks   ~s~n" distr))
  (define (move-disk d f t)
    (set! move-count (add1 move-count))
    (vector-set! distr d t)
+   (set! history (cons (vector->list distr) history))
    (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
      (~r move-count #:min-width 2) d f t distr))
  (code:comment " ")
@@ -349,15 +367,16 @@ This solution is unique, all other solutions requiring more moves.
        (short-path h-1 f r)
        (move-disk  h-1 f t )
        (short-path h-1 r t)))
-   (short-path h f t))
+   (short-path h f t)
+   (check-history (sub1 (expt 2 h))))
  (code:comment " ")
  (short-path 4 0 2)]}
 
 The algorithm to move the disks such as to pass every
 distribution of disks exactly once is simple too.
 Let @tt{a(h)} be the number of moves required for @tt{h} disks.
-We have @nb{@tt{a(1) = 2}} and @nb{@tt{a(h+1) = 3a(h)+2}} and hence
-@nb{@tt{a(h) =  3@superscript{h}@(minus)1}}.
+We have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
+@nb{@tt{a(h)=3@superscript{h}@(minus)1}}.
 
 @inset{
  @Interaction*[
@@ -372,7 +391,8 @@ We have @nb{@tt{a(1) = 2}} and @nb{@tt{a(h+1) = 3a(h)+2}} and hence
        (long-path h-1 t f)
        (move-disk h-1 r t)
        (long-path h-1 f t)))
-   (long-path h f t))
+   (long-path h f t)
+   (check-history (sub1 (expt 3 h))))
  (code:comment " ")
  (long-path 3 0 2)]}
 @(reset-Interaction*)
@@ -599,7 +619,7 @@ as non-recursive.
  but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.}
 
 @racketblock[
- (define (disk m)
+ (define (alternative-disk m)
    (let*
      ((log3 (inexact->exact (log 3)))
       (first-guess (ceiling (/ (inexact->exact (log m)) log3)))
