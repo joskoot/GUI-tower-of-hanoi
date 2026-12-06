@@ -212,13 +212,13 @@ Does nothing if not confirmed.
 
 @note{The window of the GUI can be closed by means of the close button in the title bar
  (at the top-right corner),
- but this does not terminate immediately procedure @racket[tower-of-hanoi]
+ but this does not immediately terminate procedure @racket[tower-of-hanoi]
  because it will keep waiting for a mouseclick.
  However, after closing the GUI window, no such mouseclick can be made.
  Never@element['roman ?-]the@element['roman ?-]less, the GUI eventually will terminate.
  See the @seclink["Idle limit"]{idle limit} button and parameter @racket[idle-limit].
- A modal dialog may keep responding but eventually the GUI will need a mouseclick other than
- an answer to a dialog.}
+ A modal dialog may remain opened and can be answered,
+ but eventually the GUI will need a mouseclick other than an answer to a dialog.}
 
 @subsection[#:tag "Cancel"]{Cancel}
 
@@ -318,6 +318,62 @@ These two observations easily lead to a recursive solution with the least number
 Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}. Furthermore
 @tt{a(h+1)=2a(h)+1} which implies @tt{a(h)=2@↑{h}@(minus)1}.
 This solution is unique, all other solutions requiring more moves.
+
+@inset{
+ @Interaction*[
+ (require (only-in racket ~r))
+ (code:comment "h     : height")
+ (code:comment "f     : from peg")
+ (code:comment "t     : to peg")
+ (code:comment "r     : third peg")
+ (code:comment "h-1   : h-1 smaller disks, also disk to be moved")
+ (code:comment "distr : distribution of disks in order of increasing size")
+ (define distr      "yet to be initialized")
+ (define move-count "yet to be initialized")
+ (define (initialize h f)
+   (set! distr (make-vector h f))
+   (set! move-count 0)
+   (printf " ~n   Initial distribution of disks   ~s~n" distr))
+ (define (move-disk d f t)
+   (set! move-count (add1 move-count))
+   (vector-set! distr d t)
+   (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
+     (~r move-count #:min-width 2) d f t distr))
+ (code:comment " ")
+ (define (short-path h f t)
+   (initialize h f)
+   (define (short-path h f t)
+     (when (> h 0)
+       (define h-1 (sub1 h))
+       (define r (- 3 f t))
+       (short-path h-1 f r)
+       (move-disk  h-1 f t )
+       (short-path h-1 r t)))
+   (short-path h f t))
+ (code:comment " ")
+ (short-path 4 0 2)]}
+
+The algorithm to move the disks such as to pass every
+distribution of disks exactly once is simple too.
+It takes @nb{@tt{3@superscript{h}@(minus)1}} moves.
+
+@inset{
+ @Interaction*[
+ (define (long-path h f t)
+   (initialize h f)
+   (define (long-path h f t)
+     (when (> h 0)
+       (define h-1 (sub1 h))
+       (define r (- 3 f t))
+       (long-path h-1 f t)
+       (move-disk  h-1 f r)
+       (long-path h-1 t f)
+       (move-disk  h-1 r t)
+       (long-path h-1 f t)))
+   (long-path h f t))
+ (code:comment " ")
+ (long-path 3 0 2)]}
+@(reset-Interaction*)
 
 The recursive method requires passing along all preceding moves when calculating which disk goes
 from which peg to which peg during move @tt{m} and which distribution of disks among the pegs this
