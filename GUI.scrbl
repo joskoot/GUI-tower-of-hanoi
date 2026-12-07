@@ -317,22 +317,23 @@ the case @tt{h=1} being trivial.
 These two observations easily lead to a recursive solution with the least number of moves.
 Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}. Furthermore
 @tt{a(h+1)=2a(h)+1} which implies @tt{a(h)=2@↑{h}@(minus)1}.
-This solution is unique, all other solutions requiring more moves.
+This shortest solution is unique. All other solutions require more moves.
 
 @inset{
  @Interaction*[
  (require (only-in racket ~r))
- (code:comment "pegs  are numbered 0, 1 and 2.")
- (code:comment "disks are numbered 0 up to but not including h.")
- (code:comment "h       : height.")
- (code:comment "f       : from peg.")
- (code:comment "t       : to peg.")
- (code:comment "r       : third peg.")
- (code:comment "h-1     : number of disks smaller than the largest one,")
- (code:comment "        : also ordinal of the disk to be moved.")
- (code:comment "distr   : distribution of disks in order of increasing size.")
- (code:comment "history : list of all distributions passed,")
- (code:comment "        : initial distribution included.")
+ (code:comment "Legend")
+ (code:comment #,(smaller "pegs  are numbered 0, 1 and 2."))
+ (code:comment #,(smaller "disks are numbered 0 up to but not including h."))
+ (code:comment #,(smaller "h       : height."))
+ (code:comment #,(smaller "f       : from peg."))
+ (code:comment #,(smaller "t       : to peg."))
+ (code:comment #,(smaller "r       : third peg."))
+ (code:comment #,(smaller "h-1     : number of disks smaller than the largest one,"))
+ (code:comment #,(smaller "        : also ordinal of the disk to be moved."))
+ (code:comment #,(smaller "distr   : distribution of disks in order of increasing size."))
+ (code:comment #,(smaller "history : list of all distributions passed,"))
+ (code:comment #,(smaller "        : initial distribution included."))
  (define distr      "yet to be initialized")
  (define move-count "yet to be initialized")
  (define history    "yet to be initialized")
@@ -344,8 +345,8 @@ This solution is unique, all other solutions requiring more moves.
       (error 'long-path "self-crossing path"))
      ((not (= move-count expected-path-length))
       (error 'long-path length-error-msg move-count n))
-     (else (printf "OK: path-length ok~n")
-       (printf "OK: no self-crossing detected~n"))))
+     (else (printf " ~nOK: path-length ok~n")
+       (printf "OK: no distribution passed more than once~n"))))
  (define (initialize h f)
    (set! distr (make-vector h f))
    (set! history (list (vector->list distr)))
@@ -582,7 +583,7 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
    (newline)
    (printf "~nTimes in ms: "))]
 
-@(reset-Interaction*)
+@;@(reset-Interaction*)
 
 Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{t}:
 
@@ -632,12 +633,6 @@ but the differences are such that making a procedure that can handle both exampl
 would make the code less easy to read.
 
 @Interaction*[
- (define (printer fmt datum n)
-   (define str (format "~s" datum))
-   (printf fmt
-     (string-append
-       (make-string (- n (string-length str)) #\space)
-       str)))
  (time
    (define h 80)
    (define N-Avogadro #e6.02214076e23)
