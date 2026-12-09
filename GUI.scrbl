@@ -650,7 +650,9 @@ Below a non-recursive version of procedure disk when regarding exponentiation an
 as non-recursive.
 
 @note{Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
- but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.}
+ but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.
+ I consulted AI for this procedure, but AI gave a very wrong answer.
+ I adapted it using the code presented by AI as a hint.}
 
 @racketblock[
  (define (alternative-disk m)
