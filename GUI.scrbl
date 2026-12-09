@@ -654,10 +654,11 @@ as non-recursive.
  I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
  I have used the answer as a hint.}
 
-@racketblock[
+@inset{
+ @racketblock0[
  (define (alternative-disk m)
-   (define (3log x) (inexact->exact (log x 3)))
-   (round (3log (gcd m (expt 3 (ceiling (3log m)))))))]
+   (define (#,(superscript"3")log x) (inexact->exact (log x 3)))
+   (round (#,(superscript "3")log (gcd m (expt 3 (ceiling (#,(superscript "3")log m)))))))]}
 
 The following example resembles the one for the shortest path,
 but the differences are such that making a procedure that can handle both examples
