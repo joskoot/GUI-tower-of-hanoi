@@ -650,18 +650,14 @@ Below a non-recursive version of procedure disk when regarding exponentiation an
 as non-recursive.
 
 @note{Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
- but is not guaranteed to work for every m because of the use of logarithms and inexact numbers.
- I consulted AI for this procedure, but AI gave a very wrong answer.
- I adapted it using the code presented by AI as a hint.}
+ but is not guaranteed to work for every m because of the use of logarithms, which are inexact.
+ I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
+ I have used the answer as a hint.}
 
 @racketblock[
  (define (alternative-disk m)
-   (let*
-     ((log3 (inexact->exact (log 3)))
-      (first-guess (ceiling (/ (inexact->exact (log m)) log3)))
-      (upper-bound (expt 3 first-guess))
-      (lowest-power-3 (gcd m upper-bound)))
-     (round (inexact->exact (/ (log lowest-power-3) log3)))))]
+   (define (3log x) (inexact->exact (log x 3)))
+   (round (3log (gcd m (expt 3 (ceiling (3log m)))))))]
 
 The following example resembles the one for the shortest path,
 but the differences are such that making a procedure that can handle both examples
