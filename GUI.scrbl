@@ -94,8 +94,8 @@ except while being moved it always is at a peg.
  the height 494 pixels,
  title bar and border not included.}
 
-@defparam[idle-limit time (and/c exact-positive-integer? (<=/c 10080)) #:value 10]{
- When the GUI is waiting for a mouseclick or an answer to a modal dialog
+@defparam[idle-limit time (integer-in 1 10080) #:value 10]{
+ When the GUI is waiting for a mouse@element['roman ?-]click or an answer to a modal dialog
  but receives no response within @racket[time] minutes, the GUI aborts.
  Within the GUI the limit can be adjusted by means of
  the @seclink["Idle limit"]{idle limit} button.
@@ -165,7 +165,7 @@ written with not more than 6 characters.
 It applies to @seclink["Mode"]{modes} short, long and circular.
 The initial value is @tt{click}.
 
-When the delay is @tt{click} a move is made after each mouseclick
+When the delay is @tt{click} a move is made after each mouse@element['roman ?-]click
 at arbitrary position in the window of the GUI
 but not on the @seclink["Reset"]{reset} or @seclink["Cancel"]{cancel} button,
 which terminate the @seclink["Mode"]{modes} short, long and circular
@@ -185,7 +185,7 @@ When the GUI is waiting for a mouse@element['roman ?-]click or an answer to a di
 does not receive such click or answer within idle limit minutes, it halts.
 The initial idle limit is collected from parameter @racket[idle-limit].
 The limit must be an exact positive integer less than or equal to 10080,
-which taken as minutes is @nb{a week}.
+which taken as a number of minutes is @nb{a week}.
 
 @subsection[#:tag "Reset"]{Reset}
 
@@ -210,15 +210,16 @@ Does nothing if not confirmed.
 @(define (note . x) (inset (apply smaller x)))
 @(define (inset . x) (apply nested #:style 'inset x))
 
-@note{The window of the GUI can be closed by means of the close button in the title bar
+@note{The GUI can always be terminated immediately by means of a break.
+ The window of the GUI can be closed by means of the close button in the title bar
  (at the top-right corner),
  but this does not immediately terminate procedure @racket[tower-of-hanoi]
- because it will keep waiting for a mouseclick.
- However, after closing the GUI window, no such mouseclick can be made.
+ because it will keep waiting for a mouse@element['roman ?-]click.
+ However, after closing the GUI window, no such mouse@element['roman ?-]click can be made.
  Never@element['roman ?-]the@element['roman ?-]less, the GUI eventually will terminate.
  See the @seclink["Idle limit"]{idle limit} button and parameter @racket[idle-limit].
  A modal dialog may remain opened and can be answered,
- but eventually the GUI will need a mouseclick other than an answer to a dialog.}
+ but eventually the GUI will need a mouse@element['roman ?-]click other than an answer to a dialog.}
 
 @subsection[#:tag "Cancel"]{Cancel}
 
@@ -297,7 +298,7 @@ distribution of disks is visible but can be seen by scrolling down.
 
 @note{The computation of the resulting distribution of disks is parallelized
  by means of threads. @nb{On my computer} with 6 cores, each core having 2 logical processors,
- and running at almost 5 GHz the above command takes about 2 minutes.}
+ and running at 3.80 GHz the above command takes about 2 minutes.}
 
 @section[#:style '(unnumbered)]{Appendix}
 
