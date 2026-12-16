@@ -223,7 +223,7 @@ Does nothing if not confirmed.
 
 @subsection[#:tag "Cancel"]{Cancel}
 
-This button is activated for actions that may be canceled.
+This button is activated for actions that can be canceled.
 It returns to manual @seclink["Mode"]{mode} and
 may have the side effect of @seclink["Reset"]{resetting} the disks at the pile at the left.
 
@@ -304,6 +304,18 @@ distribution of disks is visible but can be seen by scrolling down.
 
 @subsection{Basic observations.}
 
+Let A, B and C be the three pegs and (A' B' C') a rearrangement of (A B C).
+There are 3!=6 rearrangements:
+@inset{(A B C) (A C B) (B C A) (B A C) (C A B) (C B A)}
+the original (A B C) being included.
+The rearrangements correspond to a group of sym@element['roman ?-]metries
+isomorphic to the symmetric group S@subscript{3},
+also to the group of symmetries of an equi@element['roman ?-]lateral triangle (C@subscript{3v})
+as becomes obvious when placing the pegs at the vertices of an equilateral triangle. 
+A solution moving all disks from peg A' to peg C' can be obtained by consequently applying
+the symmetry @nb{(A→A', B→B', C→C')}
+to all moves of a solution of moving all disks from peg A to peg C.
+
 Let @tt{h} be the number of disks. Number the disks from 0 up to but not including @tt{h}
 in order of increasing diameter. The largest disk @tt{h@(minus)1} can be moved only when all other
 disks are at the remaining third peg.
@@ -315,7 +327,7 @@ and its presence can be ignored.
 Hence the problem of moving @tt{h} disks can be reduced to moving @tt{h@(minus)1} disks,
 the case @tt{h=1} being trivial.
 
-These two observations easily lead to a recursive solution with the least number of moves.
+These observations easily lead to a recursive solution with the least number of moves.
 Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}. Furthermore
 @tt{a(h+1)=2a(h)+1} which implies @tt{a(h)=2@↑{h}@(minus)1}.
 This shortest solution is unique. All other solutions require more moves.
@@ -334,9 +346,9 @@ This shortest solution is unique. All other solutions require more moves.
  (code:comment #,(smaller "        : also ordinal of the disk to be moved."))
  (code:comment #,(smaller "distr   : distribution of disks in order of increasing size."))
  (code:comment " ")
+ (define height     "yet to be initialized")
  (define distr      "yet to be initialized")
  (define move-count "yet to be initialized")
- (define height     "yet to be initialized")
  (code:comment " ")
  (define (initialize h f)
    (set! height h)
@@ -371,20 +383,21 @@ We have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
 
 @inset{
  @Interaction*[
- (define (long-path h f t)
+ (define (longest-path h f t)
    (initialize h f)
-   (define (long-path h f t)
-     (when (> h 0)
-       (define h-1 (sub1 h))
-       (define r (- 3 f t))
-       (long-path h-1 f t)
-       (move-disk h-1 f r)
-       (long-path h-1 t f)
-       (move-disk h-1 r t)
-       (long-path h-1 f t)))
    (long-path h f t))
  (code:comment " ")
- (long-path 3 0 2)]}
+ (define (long-path h f t)
+   (when (> h 0)
+     (define h-1 (sub1 h))
+     (define r (- 3 f t))
+     (long-path h-1 f t)
+     (move-disk h-1 f r)
+     (long-path h-1 t f)
+     (move-disk h-1 r t)
+     (long-path h-1 f t)))
+ (code:comment " ")
+ (longest-path 3 0 2)]}
 
 The algorithm for the circular path passing all distributions of disks
 is somewhat more complicated.
@@ -395,40 +408,30 @@ is somewhat more complicated.
      (initialize h f)
      (define h-1 (sub1 h))
      (define r (- 3 f t))
-     (start-path                h-1 f r)
-     (move-disk                 h-1 f t)
-     (longest-non-circular-path h-1 r f)
-     (move-disk                 h-1 t r)
-     (longest-non-circular-path h-1 f t)
-     (move-disk                 h-1 r f)
-     (finish-path               h-1 t f)
+     (start-path  h-1 f r)
+     (move-disk   h-1 f t)
+     (long-path   h-1 r f)
+     (move-disk   h-1 t r)
+     (long-path   h-1 f t)
+     (move-disk   h-1 r f)
+     (finish-path h-1 t f)
      ))
- (code:comment " ")
- (define (longest-non-circular-path h f t)
-   (unless (zero? h)
-     (define h-1 (sub1 h))
-     (define r (- 3 f t))
-     (longest-non-circular-path h-1 f t)
-     (move-disk                 h-1 f r)
-     (longest-non-circular-path h-1 t f)
-     (move-disk                 h-1 r t)
-     (longest-non-circular-path h-1 f t)))
  (code:comment " ")
  (define (start-path h f t)
    (unless (zero? h)
      (define h-1 (sub1 h))
      (define r (- 3 f t))
-     (start-path                h-1 f r)
-     (move-disk                 h-1 f t)
-     (longest-non-circular-path h-1 r t)))
+     (start-path h-1 f r)
+     (move-disk  h-1 f t)
+     (long-path  h-1 r t)))
  (code:comment " ")
  (define (finish-path h f t)
    (unless (zero? h)
      (define h-1 (sub1 h))
      (define r (- 3 f t))
-     (longest-non-circular-path h-1 f r)
-     (move-disk                 h-1 f t)
-     (finish-path               h-1 r t)))
+     (long-path   h-1 f r)
+     (move-disk   h-1 f t)
+     (finish-path h-1 r t)))
  (code:comment " ")
  (longest-circular-path 3 0 1)]
 @(reset-Interaction*)
@@ -440,7 +443,7 @@ or a solution with less disks. See section @elemref["non-recursive"]{Non recursi
 @subsection{Graphical representation}
 
 Let @tt{h} be the number of disks.
-@nb{The disks} can be distributed among the pegs in 3@↑{@tt{h}} ways.
+@nb{The disks} can be distributed among the pegs in @tt{3}@↑{@tt{h}} ways.
 @nb{The distributions} can be taken as the vertices of a connected graph
 with the moves as bidirectional edges of length one.
 Connectivity means that there is at least one path between every two vertices.
