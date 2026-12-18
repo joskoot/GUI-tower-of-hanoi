@@ -73,16 +73,12 @@ Hence, @nb{a disk} never rests upon a smaller one and
 except while being moved it always is at a peg.
 
 @section[#:style '(unnumbered)]{How to play}
-
 @defproc[(tower-of-hanoi) void?]{
  Opens a GUI (graphical user interface) for playing the game of the
  @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}.
  @nb{It looks} like this:
-
  @elemtag["figure"]
- 
  @(hspace 3)@image["gui-pict.gif" #:scale 0.50]
-
  The user can instruct the GUI which action to take by clicking one of the blue buttons
  or nearby a peg.
  The actions are described in the sections to follow.
@@ -338,13 +334,13 @@ This shortest solution is unique. All other solutions require more moves.
  (code:comment "Legend")
  (code:comment #,(smaller "pegs  are numbered 0, 1 and 2"))
  (code:comment #,(smaller "disks are numbered from 0 in order of increasing size"))
- (code:comment #,(smaller "h       : height"))
- (code:comment #,(smaller "f       : from peg"))
- (code:comment #,(smaller "t       : to peg, t≠f"))
- (code:comment #,(smaller "r       : third peg, r=3-f-t"))
- (code:comment #,(smaller "h-1     : number of disks smaller than the largest one"))
- (code:comment #,(smaller "          also ordinal of the disk to be moved"))
- (code:comment #,(smaller "distr   : distribution of disks in order of increasing size"))
+ (code:comment #,(smaller "h     : height"))
+ (code:comment #,(smaller "f     : from peg"))
+ (code:comment #,(smaller "t     : to peg, t≠f"))
+ (code:comment #,(smaller "r     : third peg, r=3-f-t, (f t r) always is a rearrangement of (0 1 2)"))
+ (code:comment #,(smaller "h-1   : number of disks smaller than the largest one"))
+ (code:comment #,(smaller "        also ordinal of the disk to be moved"))
+ (code:comment #,(smaller "distr : distribution of disks among the pegs in order of increasing size"))
  (code:comment " ")
  (define (shortest-path h f t)
    (initialize h f)
