@@ -275,8 +275,9 @@ The move number @tt{m} and height @tt{h} must satisfy the following inequalities
 
 The data provided by the user are memorised between successive compute actions and between
 successive calls to procedure @racket[tower-of-hanoi].
-There is no limit to the number of disks, but a very large height, say a million disks,
-can take some time, involving exact numeric operations on very large numbers,
+There is no limit to the number of disks, but with a very large height, say a million disks,
+the computation of the resulting distribution of disks can take some time,
+involving exact numeric operations on very large numbers,
 about 10@↑[@(format "~s" (order-of-magnitude (expt 3 1000000)))].
 @nb{For reasonable} heights, say up to 10000 disks,
 the computation is fast because it is not recursive in the sense that
@@ -334,17 +335,34 @@ This shortest solution is unique. All other solutions require more moves.
 
 @inset{
  @Interaction*[
- (require (only-in racket ~r))
  (code:comment "Legend")
- (code:comment #,(smaller "pegs  are numbered 0, 1 and 2."))
- (code:comment #,(smaller "disks are numbered 0 up to but not including h."))
- (code:comment #,(smaller "h       : height."))
- (code:comment #,(smaller "f       : from peg."))
- (code:comment #,(smaller "t       : to peg."))
- (code:comment #,(smaller "r       : third peg."))
- (code:comment #,(smaller "h-1     : number of disks smaller than the largest one,"))
- (code:comment #,(smaller "        : also ordinal of the disk to be moved."))
- (code:comment #,(smaller "distr   : distribution of disks in order of increasing size."))
+ (code:comment #,(smaller "pegs  are numbered 0, 1 and 2"))
+ (code:comment #,(smaller "disks are numbered from 0 in order of increasing size"))
+ (code:comment #,(smaller "h       : height"))
+ (code:comment #,(smaller "f       : from peg"))
+ (code:comment #,(smaller "t       : to peg, t≠f"))
+ (code:comment #,(smaller "r       : third peg, r=3-f-t"))
+ (code:comment #,(smaller "h-1     : number of disks smaller than the largest one"))
+ (code:comment #,(smaller "          also ordinal of the disk to be moved"))
+ (code:comment #,(smaller "distr   : distribution of disks in order of increasing size"))
+ (code:comment " ")
+ (define (shortest-path h f t)
+   (initialize h f)
+   (short-path h f t))
+ (code:comment " ")
+ (define (short-path h f t)
+   (when (> h 0)
+     (define h-1 (sub1 h))
+     (define r (- 3 f t))
+     (short-path h-1 f r)
+     (move-disk  h-1 f t )
+     (short-path h-1 r t)))
+ (code:comment " ")
+ (define (move-disk d f t)
+   (set! move-count (add1 move-count))
+   (vector-set! distr d t)
+   (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
+     (~r move-count #:min-width 2) d f t distr))
  (code:comment " ")
  (define height     "yet to be initialized")
  (define distr      "yet to be initialized")
@@ -356,24 +374,7 @@ This shortest solution is unique. All other solutions require more moves.
    (set! move-count 0)
    (printf " ~n   Initial distribution of disks   ~s~n" distr))
  (code:comment " ")
- (define (move-disk d f t)
-   (set! move-count (add1 move-count))
-   (vector-set! distr d t)
-   (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
-     (~r move-count #:min-width 2) d f t distr))
- (code:comment " ")
- (define (short-path h f t)
-   (initialize h f)
-   (define (short-path h f t)
-     (when (> h 0)
-       (define h-1 (sub1 h))
-       (define r (- 3 f t))
-       (short-path h-1 f r)
-       (move-disk  h-1 f t )
-       (short-path h-1 r t)))
-   (short-path h f t))
- (code:comment " ")
- (short-path 4 0 2)]}
+ (shortest-path 4 0 2)]}
 
 The algorithm to move the disks such as to pass every
 distribution of disks exactly once is simple too.
@@ -403,19 +404,17 @@ The algorithm for the circular path passing all distributions of disks
 is somewhat more complicated.
 
 @Interaction*[
- (define (longest-circular-path h f t)
-   (unless (zero? h)
-     (initialize h f)
-     (define h-1 (sub1 h))
-     (define r (- 3 f t))
-     (start-path  h-1 f r)
-     (move-disk   h-1 f t)
-     (long-path   h-1 r f)
-     (move-disk   h-1 t r)
-     (long-path   h-1 f t)
-     (move-disk   h-1 r f)
-     (finish-path h-1 t f)
-     ))
+ (define (circular-path h f t)
+   (initialize h f)
+   (define h-1 (sub1 h))
+   (define r (- 3 f t))
+   (start-path  h-1 f r)
+   (move-disk   h-1 f t)
+   (long-path   h-1 r f)
+   (move-disk   h-1 t r)
+   (long-path   h-1 f t)
+   (move-disk   h-1 r f)
+   (finish-path h-1 t f))
  (code:comment " ")
  (define (start-path h f t)
    (unless (zero? h)
@@ -433,7 +432,7 @@ is somewhat more complicated.
      (move-disk   h-1 f t)
      (finish-path h-1 r t)))
  (code:comment " ")
- (longest-circular-path 3 0 1)]
+ (circular-path 3 0 1)]
 @(reset-Interaction*)
 The recursive method requires passing along all preceding moves when calculating which disk goes
 from which peg to which peg during move @tt{m} and which distribution of disks among the pegs this
@@ -473,6 +472,8 @@ edges because it has @tt{h}@↑{3} vertices, of which
 @tt{h@↑{3}@(minus)3} have @nb{3 edges} and 3 vertices have 2 edges only.
 The division by 2 is needed because every edge connects 2 vertices.
 Because the dividend is even, the division yields an integer number.
+The graphs also make clear that the length @tt{a(h)} of the longest path from one peg to another
+peg is @nb{@tt{3@superscript{h}@(minus)1}} for @nb{@tt{a(1)}=2} and @nb{@tt{a(h+1)=3a(h)+2}}.
 
 Consider paths from a distribution of all disks at the same peg
 to a distribution with all disks at another peg.
@@ -650,10 +651,9 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
      (mod3 (quotient m (exp3 d)))))]
 
 @elemtag["nonrrec-disk" ""]
-Below a non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
-as non-recursive.
-
-@note{Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
+@note{A non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
+ as non-recursive.
+ Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
  but is not guaranteed to work for every m because of the use of logarithms, which are inexact.
  I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
  I have used the answer as a hint.}
