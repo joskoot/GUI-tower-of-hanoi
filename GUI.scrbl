@@ -355,10 +355,18 @@ This shortest solution is unique. All other solutions require more moves.
      (short-path h-1 r t)))
  (code:comment " ")
  (define (move-disk d f t)
+   (check-move d f t)
    (set! move-count (add1 move-count))
    (vector-set! distr d t)
    (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
      (~r move-count #:min-width 2) d f t distr))
+ (code:comment " ")
+ (define (check-move d f t)
+   (define r (- 3 f t))
+   (unless
+     (for/and ((d (in-range 1 d)))
+       (= (vector-ref distr d) r))
+     (error "illegal move")))
  (code:comment " ")
  (define height     "yet to be initialized")
  (define distr      "yet to be initialized")
@@ -375,7 +383,9 @@ This shortest solution is unique. All other solutions require more moves.
 The algorithm to move the disks such as to pass every
 distribution of disks exactly once is simple too.
 Let @tt{a(h)} be the number of moves required for @tt{h} disks.
-We have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
+As can easily be seen from the @seclink["Graphical representation"]{graphical representation}
+of the game,
+we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
 @nb{@tt{a(h)=3@superscript{h}@(minus)1}}.
 
 @inset{
@@ -435,7 +445,7 @@ from which peg to which peg during move @tt{m} and which distribution of disks a
 move produces. However, this computation can also be made without dependence on previous moves
 or a solution with less disks. See section @elemref["non-recursive"]{Non recursive formulas}.
 
-@subsection{Graphical representation}
+@subsection[#:tag "Graphical representation"]{Graphical representation}
 
 Let @tt{h} be the number of disks.
 @nb{The disks} can be distributed among the pegs in @tt{3}@↑{@tt{h}} ways.
