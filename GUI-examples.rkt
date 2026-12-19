@@ -79,7 +79,7 @@
 ;=====================================================================================================
 
   (define (circular-path h f t)
-    (printf "~nCircular path with ~s disks from peg ~s to via peg ~s and peg~s back to peg ~s"
+    (printf "~nCircular path with ~s disks from peg ~s to via peg ~s and peg~s back to peg ~s~n"
       h f t (- 3 f t) f)
     (initialize h f)
     (define h-1 (sub1 h))
