@@ -329,19 +329,60 @@ Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}
 @tt{a(h+1)=2a(h)+1} which implies @tt{a(h)=2@↑{h}@(minus)1}.
 This shortest solution is unique. All other solutions require more moves.
 
-@inset{
+@tabular[
+ (list
+   (list "Legend" @tt{m}
+     (element #f
+       (list
+         "move number, starting from "
+         @tt{1}
+         ".")))
+   (list "" @tt{h}
+     (element #f
+       (list
+         "height of the tower, id est the number of disks. "
+         @tt{h}
+         ">"
+         @tt{0}
+         ".")))
+   (list "" @tt{f}
+     (element #f
+       (list
+         "starting peg, "
+         @tt{0}
+         ", "
+         @tt{1}
+         " or "
+         @tt{2}
+         ".")))
+   (list "" @tt{t}
+     (element #f
+       (list
+         "destination peg, "
+         @tt{0}
+         ", "
+         @tt{1}
+         " or "
+         @tt{2}
+         ", but "
+         @tt{t}
+         "≠"
+         @tt{f} ".")))
+   (list "" @tt{d}
+     (element #f
+       (list
+         "disk, "
+         @tt{0} "≤"
+         @tt{d}"<"
+         @tt{h}
+         ", in order of size, "
+         @tt{0}
+         " being the smallest disk.")))
+   (list "" @tt{h@(minus)1} "number of disks smaller than the largest one")
+   (list "" "" "also ordinal of the disk to be moved")
+   (list "" @tt{distr} "distribution of disks among the pegs in order of increasing size"))
+ #:sep (hspace 2)]@inset{
  @Interaction*[
- (code:comment "Legend")
- (code:comment #,(smaller "pegs  are numbered 0, 1 and 2"))
- (code:comment #,(smaller "disks are numbered from 0 in order of increasing size"))
- (code:comment #,(smaller "h     : height"))
- (code:comment #,(smaller "f     : from peg"))
- (code:comment #,(smaller "t     : to peg, t≠f"))
- (code:comment #,(smaller "r     : third peg, r=3-f-t, (f t r) always is a rearrangement of (0 1 2)"))
- (code:comment #,(smaller "h-1   : number of disks smaller than the largest one"))
- (code:comment #,(smaller "        also ordinal of the disk to be moved"))
- (code:comment #,(smaller "distr : distribution of disks among the pegs in order of increasing size"))
- (code:comment " ")
  (define (shortest-path h f t)
    (initialize h f)
    (short-path h f t))
@@ -575,7 +616,8 @@ Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
          @tt{h}
          ", in order of size, "
          @tt{0}
-         " being the smallest disk."))))
+         " being the smallest disk.")))
+   (list "" @tt{distr} "distribution of disks among the pegs in order of increasing size"))
  #:sep (hspace 2)]
 
 @Interaction*[
@@ -597,6 +639,8 @@ and is the number of times @tt{m} can be divided by @tt{2}.
 @tt{from}, @tt{onto} and @tt{thrd} are the
 peg the disk is taken from, the peg it is moved to and the remaining third peg.
 @tt{posi} computes the position of disk @tt{d} after move @tt{m}.
+@nb{@tt{mcnt}} computes the number times disk @tt{d} would have been moved right after move @tt{m}
+when passing the path from the start.
                                         
 @Interaction*[
  (define (pad/print fmt datum width)
@@ -619,8 +663,8 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
    (printf "From peg         : ~s~n" (from N-Avogadro h f t))
    (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
    (printf "Thrd peg         : ~s~n" (thrd N-Avogadro h f t))
-   (printf "Positions of the disks in the resulting distribution~n")
-   (printf "of disks in increasing order their sizes~n")
+   (printf "Positions of the disks in the resulting distribution of disks~n")
+   (printf "in increasing order their sizes. (List of peg ordinals)~n")
    (for ((d (in-range 80)))
      (when (= d 40) (newline))
      (printf "~s" (posi N-Avogadro h d f t)))
@@ -656,20 +700,6 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
      (* 2 (quotient m (exp3 (add1 d))))
      (mod3 (quotient m (exp3 d)))))]
 
-@elemtag["nonrrec-disk" ""]
-@note{A non-recursive version of procedure disk when regarding exponentiation and taking a logarithm
- as non-recursive.
- Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
- but is not guaranteed to work for every m because of the use of logarithms, which are inexact.
- I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
- I have used the answer as a hint.}
-
-@inset{
- @racketblock0[
- (define (alternative-disk m)
-   (define (#,(superscript"3")log x) (inexact->exact (log x 3)))
-   (round (#,(superscript "3")log (gcd m (expt 3 (ceiling (#,(superscript "3")log m)))))))]}
-
 The following example resembles the one for the shortest path,
 but the differences are such that making a procedure that can handle both examples
 would make the code less easy to read.
@@ -689,8 +719,8 @@ would make the code less easy to read.
    (printf "From peg         : ~s~n" (from N-Avogadro h f t))
    (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
    (printf "Thrd peg         : ~s~n" (thrd N-Avogadro   f t))
-   (printf "Positions of the disks in the resulting distribution~n")
-   (printf "of disks in increasing order their sizes~n")
+   (printf "Positions of the disks in the resulting distribution of disks~n")
+   (printf "in increasing order their sizes. (List of peg ordinals)~n")
    (for ((d (in-range 80)))
      (when (= d 40) (newline))
      (printf "~s" (posi N-Avogadro d f t)))
@@ -705,6 +735,20 @@ move 6.02214076×10@↑{23}
 for a tower of 80 disks,
 the formulas produce results instantaneously without the need to pass along previous moves.
 See the @elemref["example"]{examples above}.
+
+@elemtag["nonrrec-disk" ""]
+@note{A non-recursive version of procedure disk when regarding exponentiation and
+ computation of a logarithm as non-recursive.
+ Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
+ but is not guaranteed to work for every m because of the use of logarithms, which are inexact.
+ I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
+ I have used the answer as a hint.}
+
+@inset{
+ @racketblock0[
+ (define (alternative-disk m)
+   (define (#,(superscript"3")log x) (inexact->exact (log x 3)))
+   (round (#,(superscript "3")log (gcd m (expt 3 (ceiling (#,(superscript "3")log m)))))))]}
 
 @subsection{Counting distributions}
 
