@@ -85,7 +85,8 @@ except while being moved it always is at a peg.
  A button can temporarily be disabled when not applicable during the current action,
  in which case it turns white.
  For some actions the GUI asks a question in a separate modal dialog.
- Instructions given before the question is answered are ignored.
+ While a modal dialog is open,
+ mouse@element['roman ?-]clicks other than in the dialog are ignored.
  The width of the GUI is 1540 pixels,
  the height 494 pixels,
  title bar and border not included.}
@@ -368,6 +369,12 @@ This shortest solution is unique. All other solutions require more moves.
          @tt{t}
          "≠"
          @tt{f} ".")))
+   (list "" @tt{r}
+     (element #f
+       (list
+       "remaining third peg, "
+         @tt{r}"="@tt{3-f-t}
+         ".")))
    (list "" @tt{d}
      (element #f
        (list
@@ -387,6 +394,8 @@ This shortest solution is unique. All other solutions require more moves.
    (initialize h f)
    (short-path h f t))
  (code:comment " ")
+ (code:comment #,(smaller "Shortest path of "@tt{h}" disks from peg "@tt{f}" to peg "@tt{t}"."))
+ (code:comment " ")
  (define (short-path h f t)
    (when (> h 0)
      (define h-1 (sub1 h))
@@ -395,12 +404,16 @@ This shortest solution is unique. All other solutions require more moves.
      (move-disk  h-1 f t )
      (short-path h-1 r t)))
  (code:comment " ")
+ (code:comment #,(smaller "Print the move and the resulting distribution of disks."))
+ (code:comment " ")
  (define (move-disk d f t)
    (check-move d f t)
    (set! move-count (add1 move-count))
    (vector-set! distr d t)
    (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
      (~r move-count #:min-width 2) d f t distr))
+ (code:comment " ")
+ (code:comment #,(smaller "Raise error when attempting to make an illegal move."))
  (code:comment " ")
  (define (check-move d f t)
    (define r (- 3 f t))
@@ -412,6 +425,8 @@ This shortest solution is unique. All other solutions require more moves.
  (define height     "yet to be initialized")
  (define distr      "yet to be initialized")
  (define move-count "yet to be initialized")
+ (code:comment " ")
+ (code:comment #,(smaller (list "Initialize, in particular place all disks at pile "@tt{f}".")))
  (code:comment " ")
  (define (initialize h f)
    (set! height h)
