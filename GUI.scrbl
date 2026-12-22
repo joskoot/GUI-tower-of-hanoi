@@ -1,5 +1,6 @@
 #lang scribble/manual
 @;----------------------------------------------------------------------------------------------------
+
 @(require scribble/base scribble/core scribble/eval racket
    #; (only-in "GUI.rkt" vp-width vp-height)
    (for-label "GUI.rkt" racket
