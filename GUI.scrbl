@@ -1,7 +1,5 @@
 #lang scribble/manual
-
 @;----------------------------------------------------------------------------------------------------
-
 @(require scribble/base scribble/core scribble/eval racket
    #; (only-in "GUI.rkt" vp-width vp-height)
    (for-label "GUI.rkt" racket
@@ -420,7 +418,7 @@ This shortest solution is unique. All other solutions require more moves.
  (define (check-move d f t)
    (define r (- 3 f t))
    (unless
-     (for/and ((d (in-range 1 d)))
+     (for/and ((d (in-range 0 d)))
        (= (vector-ref distr d) r))
      (error "illegal move")))
  (code:comment " ")
@@ -444,7 +442,7 @@ Let @tt{a(h)} be the number of moves required for @tt{h} disks.
 As can easily be seen from the @seclink["Graphical representation"]{graphical representation}
 of the game,
 we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
-@nb{@tt{a(h)=3@superscript{h}@(minus)1}}.
+@nb{@tt{a(h)=3@↑{h}@(minus)1}}.
 
 @inset{
  @Interaction*[
@@ -537,7 +535,7 @@ edges because it has @tt{h}@↑{3} vertices, of which
 The division by 2 is needed because every edge connects 2 vertices.
 Because the dividend is even, the division yields an integer number.
 The graphs also make clear that the length @tt{a(h)} of the longest path from one peg to another
-peg is @nb{@tt{3@superscript{h}@(minus)1}} for @nb{@tt{a(1)}=2} and @nb{@tt{a(h+1)=3a(h)+2}}.
+peg is @nb{@tt{3@↑{h}@(minus)1}} for @nb{@tt{a(1)}=2} and @nb{@tt{a(h+1)=3a(h)+2}}.
 
 Consider paths from a distribution of all disks at the same peg
 to a distribution with all disks at another peg.
@@ -764,8 +762,8 @@ See the @elemref["example"]{examples above}.
 @inset{
  @racketblock0[
  (define (alternative-disk m)
-   (define (#,(superscript"3")log x) (inexact->exact (log x 3)))
-   (round (#,(superscript "3")log (gcd m (expt 3 (ceiling (#,(superscript "3")log m)))))))]}
+   (define (#,(↑"3")log x) (inexact->exact (log x 3)))
+   (round (#,(↑ "3")log (gcd m (expt 3 (ceiling (#,(↑ "3")log m)))))))]}
 
 @subsection{Counting distributions}
 
