@@ -18,7 +18,7 @@
        #:pretty-print? #f
        #:lang
        '(begin
-          (require racket/base)
+          (require racket)
           (print-reader-abbreviations #f)))
      x ...))
 
@@ -372,7 +372,7 @@ This shortest solution is unique. All other solutions require more moves.
    (list "" @tt{r}
      (element #f
        (list
-       "remaining third peg, "
+         "remaining third peg, "
          @tt{r}"="@tt{3-f-t}
          ".")))
    (list "" @tt{d}
@@ -392,7 +392,8 @@ This shortest solution is unique. All other solutions require more moves.
  @Interaction*[
  (define (shortest-path h f t)
    (initialize h f)
-   (short-path h f t))
+   (short-path h f t)
+   (check-path (sub1 (expt 2 h))))
  (code:comment " ")
  (code:comment #,(smaller "Shortest path of "@tt{h}" disks from peg "@tt{f}" to peg "@tt{t}"."))
  (code:comment " ")
@@ -410,6 +411,7 @@ This shortest solution is unique. All other solutions require more moves.
    (check-move d f t)
    (set! move-count (add1 move-count))
    (vector-set! distr d t)
+   (set! path (cons (vector->list distr) path))
    (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
      (~r move-count #:min-width 2) d f t distr))
  (code:comment " ")
@@ -425,6 +427,7 @@ This shortest solution is unique. All other solutions require more moves.
  (define height     "yet to be initialized")
  (define distr      "yet to be initialized")
  (define move-count "yet to be initialized")
+ (define path       "yet to be initialized")
  (code:comment " ")
  (code:comment #,(smaller (list "Initialize, in particular place all disks at pile "@tt{f}".")))
  (code:comment " ")
@@ -432,7 +435,17 @@ This shortest solution is unique. All other solutions require more moves.
    (set! height h)
    (set! distr (make-vector h f))
    (set! move-count 0)
+   (set! path (list (vector->list distr)))
    (printf " ~n   Initial distribution of disks   ~s~n" distr))
+ (code:comment " ")
+ (code:comment #,(smaller "Check the path-length."))
+ (code:comment #,(smaller "Also check that the path is not self-crossing."))
+ (code:comment " ")
+ (define (check-path expected-length)
+   (unless (= move-count expected-length)
+     (error "Incorrect path length."))
+   (when (check-duplicates path)
+     (error "self-crossing path")))
  (code:comment " ")
  (shortest-path 4 0 2)]}
 
@@ -448,7 +461,8 @@ we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
  @Interaction*[
  (define (longest-path h f t)
    (initialize h f)
-   (long-path h f t))
+   (long-path h f t)
+   (check-path (sub1 (expt 3 h))))
  (code:comment " ")
  (define (long-path h f t)
    (when (> h 0)
@@ -476,7 +490,14 @@ is somewhat more complicated.
    (move-disk   h-1 t r)
    (long-path   h-1 f t)
    (move-disk   h-1 r f)
-   (finish-path h-1 t f))
+   (finish-path h-1 t f)
+   (unless (equal? (car path) (last path))
+     (error "Path is not circular."))
+   (code:comment #,(smaller "Remove the starting distribution of disks"))
+   (code:comment #,(smaller "in order to avoid that procedure check-path"))
+   (code:comment #,(smaller "complains about a self-crossing path."))
+   (set! path (cdr path))
+   (check-path (expt 3 h)))
  (code:comment " ")
  (define (start-path h f t)
    (unless (zero? h)
