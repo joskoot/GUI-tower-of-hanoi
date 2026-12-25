@@ -5,11 +5,8 @@
    (for-label "GUI.rkt" racket
      (only-in typed/racket Setof Natural Sequenceof Index))
    (for-syntax racket))
-
 @(define-for-syntax local #f)
-
 @(printf "Directory: ~s~n" (path->string (current-directory)))
-
 @(define-syntax-rule
    (Interaction x ...)
    (interaction/no-prompt
@@ -21,11 +18,9 @@
           (require racket)
           (print-reader-abbreviations #f)))
      x ...))
-
 @(define-syntax-rule
    (Interaction* x ...)
    (interaction/no-prompt #:eval evaller x ...))
-
 @(define (make-evaller)
    (make-base-eval
      #:pretty-print? #f
@@ -33,12 +28,10 @@
      '(begin
         (require racket)
         (print-reader-abbreviations #f))))
-
 @(define-syntax (Defmodule stx)
    (if local
      #'(defmodule "GUI.rkt" #:packages ())
      #'(defmodule tower-of-hanoi/GUI #:packages ())))
-
 @(define (reset-Interaction*) (set! evaller (make-evaller)))
 @(define-syntax (ignore stx) #'(void))
 @(define evaller (make-evaller))
@@ -47,14 +40,10 @@
 @(define ↓ subscript)
 @(define lb linebreak)
 @(define(minus) (larger (tt "-")))
-
 @title[#:version ""]{Tower of Hanoi}
 @author{Jacob J. A. Koot}
-
 @(Defmodule)
-
 @section[#:style '(unnumbered)]{Introduction}
-
 The @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi} is a game.
 It has three vertical pegs, one at the left, one in the middle and one at the right.
 It has a number of disks.
@@ -71,14 +60,13 @@ des@element['roman ?-]ti@element['roman ?-]na@element['roman ?-]tion has no disk
 However, @nb{it is} not allowed to put a disk upon a smaller one.
 Hence, @nb{a disk} never rests upon a smaller one and
 except while being moved it always is at a peg.
-
 @section[#:style '(unnumbered)]{How to play}
 @defproc[(tower-of-hanoi) void?]{
  Opens a GUI (graphical user interface) for playing the game of the
  @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}.
  @nb{It looks} like this:
  @elemtag["figure"]
- @(hspace 3)@image["gui-pict.gif" #:scale 0.50]
+ @inset{@image["gui-pict.gif" #:scale 0.50]}
  The user can instruct the GUI which action to take by clicking one of the blue buttons
  or nearby a peg.
  The actions are described in the sections to follow.
@@ -90,22 +78,17 @@ except while being moved it always is at a peg.
  The width of the GUI is 1540 pixels,
  the height 494 pixels,
  title bar and border not included.}
-
 @defparam[idle-limit time (integer-in 1 10080) #:value 10]{
  When the GUI is waiting for a mouse@element['roman ?-]click or an answer to a modal dialog
  but receives no response within @racket[time] minutes, the GUI aborts.
  Within the GUI the limit can be adjusted by means of
  the @seclink["Idle limit"]{idle limit} button.
  10080 minutes is a week.}
-
 @subsection[#:tag "Height"]{Height}
-
 Opens a modal dialog for selection of the desired number of disks,
 at least one, at most ten.
 Initially the height is 10.
-
 @subsection[#:tag "Mode" ""]{Mode}
-
 Opens a modal dialog for selection of the mode, which is manual, short, long or circular.
 Initially the mode is manual.
 This mode is not included in the dialog.
@@ -134,7 +117,6 @@ without passing any distribution of disks more than once.
 @tt{3@↑{h}-1} moves, where @tt{h} is the @seclink["Height"]{height}.
 In fact every legal distribution of disks is visited.
 @nb{The sequence} of moves is uniquely defined.
-
 @ignore{
  @note{Starting from an arbitrary distribution of disks and moving all of them to the same peg with as
   many moves as possible without traversing a distribution more than once,
@@ -142,7 +124,6 @@ In fact every legal distribution of disks is visited.
   possibly less than @tt{3@↑{h}@[minus]1} moves,
   but from some distributions there are two distinct ways with the same number of moves,
   one moving the largest disk to be moved twice and one with moving that disk once.}}
-
 When the circular mode is selected, first all disks are placed at the peg at the left and
 subsequently moved such as to pass exactly once along every legal distribution of disks and finishing
 with all disks at the peg started from.
@@ -153,9 +134,7 @@ in reversed order too.
 The short, long and circular mode can be aborted by clicking the
 @seclink["Reset"]{reset} or @seclink["Cancel"]{cancel} button,
 which make the GUI return to manual mode.
-
 @subsection[#:tag "Delay"]{Delay}
-
 The delay is specified by means of a modal dialog.
 It is either @tt{click} or a non-negative real number
 written with not more than 6 characters.
@@ -174,23 +153,17 @@ In fact the delay is d+ε seconds,
 ε being the minimum time for a single move,
 which is the non-zero real time the GUI needs to make a move.
 ε depends on your CPU and GPU and the load by other programs. It may be about 1 ms.
- 
 @subsection[#:tag "Idle limit"]{Idle limit}
-
 Opens a dialog to adjust the idle limit in minutes.
 When the GUI is waiting for a mouse@element['roman ?-]click or an answer to a dialog but
 does not receive such click or answer within idle limit minutes, it halts.
 The initial idle limit is collected from parameter @racket[idle-limit].
 The limit must be an exact positive integer less than or equal to 10080,
 which taken as a number of minutes is @nb{a week}.
-
 @subsection[#:tag "Reset"]{Reset}
-
 Puts all disks at the peg on the left.
 May cancel a current action in order to return to @seclink["Mode"]{mode} manual.
-
 @subsection[#:tag "Setup"]{Setup}
-
 Removes all disks and subsequently places disks at the pegs in a
 distribution chosen by the user.
 Disks are placed in order of decreasing size.
@@ -198,15 +171,11 @@ Disks are placed in order of decreasing size.
 indicating where each next disk is to be placed.
 Requires @seclink["Height"]{height} such clicks.
 Click the @seclink["Reset"]{reset} or @seclink["Cancel"]{cancel} button to cancel setup.
-
 @subsection[#:tag "Quit"]{Quit}
-
 Closes and terminates the GUI after asking for confirmation in a modal dialog.
 Does nothing if not confirmed.
-
 @(define (note . x) (inset (apply smaller x)))
 @(define (inset . x) (apply nested #:style 'inset x))
-
 @note{The GUI can always be terminated immediately by means of a break.
  The window of the GUI can be closed by means of the close button in the title bar
  (at the top-right corner),
@@ -217,27 +186,20 @@ Does nothing if not confirmed.
  See the @seclink["Idle limit"]{idle limit} button and parameter @racket[idle-limit].
  A modal dialog may remain opened and can be answered,
  but eventually the GUI will need a mouse@element['roman ?-]click other than an answer to a dialog.}
-
 @subsection[#:tag "Cancel"]{Cancel}
-
 This button is activated for actions that can be canceled.
 It returns to manual @seclink["Mode"]{mode} and
 may have the side effect of @seclink["Reset"]{resetting} the disks at the pile at the left.
-
 @subsection[#:tag "Peg n"]{Pegs 0, 1 and 2}
-
 Used to make moves manually and for @seclink["Setup"]{setup} of a distribution of disks.
 @nb{The same} can be done by clicking nearby the corresponding peg.
-
 @subsection[#:tag "Compute"]{Compute}
-
 Calculates a move of the shortest, longest or circular path
 starting and finishing with all disks on one peg.
 Optionally the distribution of disks obtained after the move is computed too.
 Opens two dialog boxes.
 The first one is for information only and can be suppressed.
 The second one wants the following data:
-
 @inset[@tabular[
  (list
    (list @tt{mode}
@@ -252,7 +214,6 @@ The second one wants the following data:
      @list["destination peg: "@tt{0}", "@tt{1}" or "@tt{2}" but not the same as the starting peg."]))
  #:column-properties '(center left)
  #:sep (hspace 2)]]
-
 Given mode @tt{S}, @tt{L} or @tt{C},
 the resulting distribution of disks among the pegs is computed and shown.
 This distribution is not computed with modes @tt{s}, @tt{l} and @tt{c}.
@@ -262,14 +223,12 @@ it is assumed to be an expression and is evaluated with procedure @racket[eval] 
 to which variable @tt{h} is added.
 Moves are counted starting @nb{from 1.}
 The move number @tt{m} and height @tt{h} must satisfy the following inequalities:
-
 @inset{@tabular[
  (list
    (list "Short mode" @tt{1≤m<2@↑{h}})
    (list "Long mode" @tt{1≤m<3@↑{h}})
    (list "Circular mode" @tt{1≤m≤3@↑{h}}))
  #:sep (hspace 1)]}
-
 The data provided by the user are memorised between successive compute actions and between
 successive calls to procedure @racket[tower-of-hanoi].
 There is no limit to the number of disks, but with a very large height, say a million disks,
@@ -284,24 +243,16 @@ determines the order of visited distributions with all disks at one peg: startin
 des@element['roman ?-]ti@element['roman ?-]na@element['roman ?-]tion peg,
 the remaining third peg and finally back to the starting peg.
 For example:
-
 @inset{@tt{C 100000 (* 2 (expt 3 (sub1 h))) 0 1}}
-
 Shows:
-
 @inset{@image["C100000.gif" #:scale 0.75]}
-
 After this move all 100000 disks are at peg 2. Not all of the resulting@(lb)
 distribution of disks is visible but can be seen by scrolling down.
-
 @note{The computation of the resulting distribution of disks is parallelized
  by means of threads. @nb{On my computer} with 6 cores, each core having 2 logical processors,
  and running at 3.80 GHz the above command takes about 2 minutes.}
-
 @section[#:style '(unnumbered)]{Appendix}
-
 @subsection{Basic observations.}
-
 Let A, B and C be the three pegs and (A' B' C') a rearrangement of (A B C).
 There are 3!=6 rearrangements:
 @inset{(A B C) (A C B) (B C A) (B A C) (C A B) (C B A)}
@@ -329,7 +280,6 @@ These observations easily lead to a recursive solution with the least number of 
 Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}. Furthermore
 @tt{a(h+1)=2a(h)+1} which implies @tt{a(h)=2@↑{h}@(minus)1}.
 This shortest solution is unique. All other solutions require more moves.
-
 @tabular[
  (list
    (list "Legend" @tt{m}
@@ -448,7 +398,6 @@ This shortest solution is unique. All other solutions require more moves.
      (error "self-crossing path")))
  (code:comment " ")
  (shortest-path 4 0 2)]}
-
 The algorithm to move the disks such as to pass every
 distribution of disks exactly once is simple too.
 Let @tt{a(h)} be the number of moves required for @tt{h} disks.
@@ -456,7 +405,6 @@ As can easily be seen from the @seclink["Graphical representation"]{graphical re
 of the game,
 we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
 @nb{@tt{a(h)=3@↑{h}@(minus)1}}.
-
 @inset{
  @Interaction*[
  (define (longest-path h f t)
@@ -475,10 +423,8 @@ we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
      (long-path h-1 f t)))
  (code:comment " ")
  (longest-path 3 0 2)]}
-
 The algorithm for the circular path passing all distributions of disks
 is somewhat more complicated.
-
 @Interaction*[
  (define (circular-path h f t)
    (initialize h f)
@@ -521,9 +467,7 @@ The recursive method requires passing along all preceding moves when calculating
 from which peg to which peg during move @tt{m} and which distribution of disks among the pegs this
 move produces. However, this computation can also be made without dependence on previous moves
 or a solution with less disks. See section @elemref["non-recursive"]{Non recursive formulas}.
-
 @subsection[#:tag "Graphical representation"]{Graphical representation}
-
 Let @tt{h} be the number of disks.
 @nb{The disks} can be distributed among the pegs in @tt{3}@↑{@tt{h}} ways.
 @nb{The distributions} can be taken as the vertices of a connected graph
@@ -532,9 +476,7 @@ Connectivity means that there is at least one path between every two vertices.
 @nb{The graph} can be drawn such as to resemble a
 @hyperlink["https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle"]{Sierpińsky triangle}.
 For example, for 5 disks:
-
-@(hspace 5) @image["hanoi-whole-5.gif" #:scale 0.25]
-
+@inset{@image["hanoi-whole-5.gif" #:scale 0.25]}
 In contrast to a
 @hyperlink["https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle"]{Sierpińsky triangle}
 @nb{the vertices} of the triangles of a Hanoi graph do not coincide with the vertices
@@ -569,29 +511,22 @@ is @tt{h}@↑{3}@(minus)1, implying that every legal distribution is visited exa
 This is the long mode and is uniquely defined too.
 For three disks with labels showing the positions (pegs)
 of the disks from left to right in order of increasing disk size: 
-
-@(hspace 5) @image["long-3.gif" #:scale 0.45]
-
+@inset{@image["long-3.gif" #:scale 0.45]}
 Another interesting way is the circular mode, moving the disks such as to visit all legal
 distributions of disks among the pegs exactly once
 and finishing with all disks on the starting peg.
 This takes @tt{h}@↑{3} moves. @nb{The circular} mode is uniquely defined too when
 disregarding the fact that the moves can be made in reversed order too. For three disks:
-
-@(hspace 5) @image["circular3.gif" #:scale 0.45]
-
+@inset{@image["circular3.gif" #:scale 0.45]}
 @subsection{Number of paths}
-
 The number of distinct non self-crossing paths from a distribution with all disks at the same peg
 to one with all disks at another peg, those not passing all vertices included,
 is a(n) with @nb{a(0)=1} and
 @nb{a(n+1)=a(n)@↑{2}+a(n)@↑{3}}.
 This is a very fast increasing sequence.
-See @hyperlink["https://oeis.org/A125295"]{A125295} of @hyperlink["https://oeis.org/"]{OEIS}.
-
+@nb{See @hyperlink["https://oeis.org/A125295"]{A125295} of @hyperlink["https://oeis.org/"]{OEIS}.}
 @elemtag["non-recursive"]
 @subsection{Non recursive formulas}
-
 Regarding elementary arithmetic operations as non-recursive,
 given height @tt{h}, starting peg @tt{f} and
 des@element['roman ?-]ti@element['roman ?-]na@element['roman ?-]tion peg @tt{t},
@@ -601,9 +536,7 @@ and the resulting distribution of disks
 can be computed without recursion, in particular without dependence on previous moves
 or a solution with less disks.
 Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
-
 @elemtag["example" ""]
-
 @tabular[
  (list
    (list "Legend" @tt{m}
@@ -652,10 +585,8 @@ Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
          @tt{h}
          ", in order of size, "
          @tt{0}
-         " being the smallest disk.")))
-   (list "" @tt{distr} "distribution of disks among the pegs in order of increasing size"))
+         " being the smallest disk."))))
  #:sep (hspace 2)]
-
 @Interaction*[
  (define (exp2 n        ) (arithmetic-shift 1 n))
  (define (mod2 n        ) (bitwise-and n 1))
@@ -669,7 +600,6 @@ Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
  (define (from m h   f t) (mod3 (+ (thrd m h f t) (rotd h (disk m) f t))))
  (define (posi m h d f t) (mod3 (+ f (* (rotd h d f t) (mcnt m d)))))
  (define (disk m        ) (sub1 (integer-length (bitwise-xor m (sub1 m)))))]
-
 @tt{(disk m)} identifies the disk being moved during move @tt{m}
 and is the number of times @tt{m} can be divided by @tt{2}.
 @tt{from}, @tt{onto} and @tt{thrd} are the
@@ -677,7 +607,6 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 @tt{posi} computes the position of disk @tt{d} after move @tt{m}.
 @nb{@tt{mcnt}} computes the number times disk @tt{d} would have been moved right after move @tt{m}
 when passing the path from the start.
-                                        
 @Interaction*[
  (define (pad/print fmt datum width)
    (define str (format "~s" datum))
@@ -699,18 +628,15 @@ when passing the path from the start.
    (printf "From peg         : ~s~n" (from N-Avogadro h f t))
    (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
    (printf "Thrd peg         : ~s~n" (thrd N-Avogadro h f t))
-   (printf "Positions of the disks in the resulting distribution of disks~n")
-   (printf "in increasing order their sizes. (List of peg ordinals)~n")
+   (printf "Resulting distribution of disks in increasing~n")
+   (printf "order their sizes. (List of peg ordinals)~n")
    (for ((d (in-range 80)))
      (when (= d 40) (newline))
      (printf "~s" (posi N-Avogadro h d f t)))
    (newline)
    (printf "~nTimes in ms: "))]
-
 @;@(reset-Interaction*)
-
 Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{t}:
-
 @Interaction*[
  (define (exp3 n      ) (expt        3 n))
  (define (mod3 n      ) (modulo      n 3))
@@ -724,22 +650,19 @@ Similar formulas exist for the longest non-selfcrossing path from @tt{f} to @tt{
  (code:comment #,(list "It is possible, to make it non-recursive. "
                    @elemref["nonrrec-disk"]{See below}))
  (code:comment " ")
-
  (define (posi m d f t)
    (case (mod4 (mcnt m d))
      ((0) f)
      ((1 3) (- 3 f t))
      ((2) t)))
-
+ (code:comment " ")
  (define (mcnt m d)
    (+
      (* 2 (quotient m (exp3 (add1 d))))
      (mod3 (quotient m (exp3 d)))))]
-
 The following example resembles the one for the shortest path,
 but the differences are such that making a procedure that can handle both examples
 would make the code less easy to read.
-
 @Interaction*[
  (time
    (define h 80)
@@ -755,13 +678,12 @@ would make the code less easy to read.
    (printf "From peg         : ~s~n" (from N-Avogadro h f t))
    (printf "Onto peg         : ~s~n" (onto N-Avogadro h f t))
    (printf "Thrd peg         : ~s~n" (thrd N-Avogadro   f t))
-   (printf "Positions of the disks in the resulting distribution of disks~n")
-   (printf "in increasing order their sizes. (List of peg ordinals)~n")
+   (printf "Resulting distribution of disks in increasing~n")
+   (printf "order their sizes. (List of peg ordinals)~n")
    (for ((d (in-range 80)))
      (when (= d 40) (newline))
      (printf "~s" (posi N-Avogadro d f t)))
    (printf "~nTimes in ms: "))]
-
 The formulas are used for button @seclink["Compute"]{compute} only.
 When walking a whole path, recursion is faster because it can use information about
 what happened during previous moves,
@@ -771,23 +693,19 @@ move 6.02214076×10@↑{23}
 for a tower of 80 disks,
 the formulas produce results instantaneously without the need to pass along previous moves.
 See the @elemref["example"]{examples above}.
-
 @elemtag["nonrrec-disk" ""]
 @note{A non-recursive version of procedure disk when regarding exponentiation and
  computation of a logarithm as non-recursive.
  Works for m up to 3@↑{5×10@↑{7}}, probably even much more,
- but is not guaranteed to work for every m because of the use of logarithms, which are inexact.
+ but is not guaranteed to work for every m because of the use of logarithms, which can be inexact.
  I consulted AI (Gemini 4 Hydrogen) but it gave a wrong answer.
  I have used the answer as a hint.}
-
 @inset{
  @racketblock0[
  (define (alternative-disk m)
    (define (#,(↑"3")log x) (inexact->exact (log x 3)))
    (round (#,(↑ "3")log (gcd m (expt 3 (ceiling (#,(↑ "3")log m)))))))]}
-
 @subsection{Counting distributions}
-
 Let h be the number of disks, h≥3.
 A distribution of these h disks can have one or two empty pegs.
 Obviously there are three distributions with two empty pegs.
