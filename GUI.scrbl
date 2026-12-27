@@ -338,34 +338,35 @@ This shortest solution is unique. All other solutions require more moves.
    (list "" @tt{h@(minus)1} "number of disks smaller than the largest one")
    (list "" "" "also ordinal of the disk to be moved")
    (list "" @tt{distr} "distribution of disks among the pegs in order of increasing size"))
- #:sep (hspace 2)]@inset{
+ #:sep (hspace 2)]
+@inset{
  @Interaction*[
  (define (shortest-path h f t)
-   (initialize h f)
+   (initialize h f t 'Shortest)
    (short-path h f t)
    (check-path (sub1 (expt 2 h))))
  (code:comment " ")
- (code:comment #,(smaller "Shortest path of "@tt{h}" disks from peg "@tt{f}" to peg "@tt{t}"."))
+ (code:comment "Shortest path of h disks from peg f to peg t.")
  (code:comment " ")
  (define (short-path h f t)
    (when (> h 0)
      (define h-1 (sub1 h))
      (define r (- 3 f t))
      (short-path h-1 f r)
-     (move-disk  h-1 f t )
+     (move-disk  h-1 f t)
      (short-path h-1 r t)))
  (code:comment " ")
- (code:comment #,(smaller "Print the move and the resulting distribution of disks."))
+ (code:comment "Print the move and the resulting distribution of disks.")
  (code:comment " ")
  (define (move-disk d f t)
    (check-move d f t)
    (set! move-count (add1 move-count))
    (vector-set! distr d t)
    (set! path (cons (vector->list distr) path))
-   (printf "~a move disk ~s from peg ~s to peg ~s ~s~n"
+   (printf " ~a    ~s    ~s    ~s   ~s~n"
      (~r move-count #:min-width 2) d f t distr))
  (code:comment " ")
- (code:comment #,(smaller "Raise error when attempting to make an illegal move."))
+ (code:comment "Raise error when attempting to make an illegal move.")
  (code:comment " ")
  (define (check-move d f t)
    (define r (- 3 f t))
@@ -379,19 +380,31 @@ This shortest solution is unique. All other solutions require more moves.
  (define move-count "yet to be initialized")
  (define path       "yet to be initialized")
  (code:comment " ")
- (code:comment #,(smaller (list "Initialize, in particular place all disks at pile "@tt{f}".")))
+ (code:comment "Initialize, in particular place all disks at pile f.")
  (code:comment " ")
- (define (initialize h f)
+ (define (initialize h f t mode)
    (set! height h)
    (set! distr (make-vector h f))
    (set! move-count 0)
    (set! path (list (vector->list distr)))
-   (printf " ~n   Initial distribution of disks   ~s~n" distr))
+   (case mode
+     ((Circular)
+      (printf " ~n~s path with ~s disks~n" mode h)
+      (printf "from peg ~s via peg ~s and ~s " f t (- 3 f t))
+      (printf "back to peg ~s~n" f))
+     (else
+       (printf " ~n~s path with ~s disks~n" mode h)
+       (printf "from peg ~s to peg ~s~n" f t)))
+   (printf "Initial distribution ~s~n" distr)
+   (printf "―――――――――――――――――――――――――――――――――~n")
+   (printf "move disk from onto  distribution~n")
+   (printf "―――――――――――――――――――――――――――――――――~n"))
  (code:comment " ")
- (code:comment #,(smaller "Check the path-length."))
- (code:comment #,(smaller "Also check that the path is not self-crossing."))
+ (code:comment "Check the path-length.")
+ (code:comment "Also check that the path is not self-crossing.")
  (code:comment " ")
  (define (check-path expected-length)
+   (printf "―――――――――――――――――――――――――――――――――~n")
    (unless (= move-count expected-length)
      (error "Incorrect path length."))
    (when (check-duplicates path)
@@ -408,7 +421,7 @@ we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
 @inset{
  @Interaction*[
  (define (longest-path h f t)
-   (initialize h f)
+   (initialize h f t 'Longest)
    (long-path h f t)
    (check-path (sub1 (expt 3 h))))
  (code:comment " ")
@@ -425,9 +438,10 @@ we have @nb{@tt{a(1)=2}} and @nb{@tt{a(h+1)=3a(h)+2}} and hence
  (longest-path 3 0 2)]}
 The algorithm for the circular path passing all distributions of disks
 is somewhat more complicated.
-@Interaction*[
+@inset{
+ @Interaction*[
  (define (circular-path h f t)
-   (initialize h f)
+   (initialize h f t 'Circular)
    (define h-1 (sub1 h))
    (define r (- 3 f t))
    (start-path  h-1 f r)
@@ -461,11 +475,11 @@ is somewhat more complicated.
      (move-disk   h-1 f t)
      (finish-path h-1 r t)))
  (code:comment " ")
- (circular-path 3 0 1)]
+ (circular-path 3 0 1)]}
 @(reset-Interaction*)
 The recursive method requires passing along all preceding moves when calculating which disk goes
 from which peg to which peg during move @tt{m} and which distribution of disks among the pegs this
-move produces. However, this computation can also be made without dependence on previous moves
+move produces. However, this computation can also be made without recursion on previous moves
 or a solution with less disks. See section @elemref["non-recursive"]{Non recursive formulas}.
 @subsection[#:tag "Graphical representation"]{Graphical representation}
 Let @tt{h} be the number of disks.
@@ -533,7 +547,7 @@ des@element['roman ?-]ti@element['roman ?-]na@element['roman ?-]tion peg @tt{t},
 all information about the @tt{m}@↑{th} move
 along the shortest path from peg @tt{f} to peg @tt{t}
 and the resulting distribution of disks
-can be computed without recursion, in particular without dependence on previous moves
+can be computed without recursion, in particular without recursion on previous moves
 or a solution with less disks.
 Written in @hyperlink["https://racket-lang.org/"]{Racket} as follows:
 @elemtag["example" ""]
@@ -608,19 +622,15 @@ peg the disk is taken from, the peg it is moved to and the remaining third peg.
 @nb{@tt{mcnt}} computes the number times disk @tt{d} would have been moved right after move @tt{m}
 when passing the path from the start.
 @Interaction*[
- (define (pad/print fmt datum width)
-   (define str (format "~s" datum))
-   (printf fmt
-     (string-append
-       (make-string (- width (string-length str)) #\space)
-       str)))
  (time
    (define h 80)
    (define N-Avogadro #e6.02214076e23)
    (define f 0)
    (define t 2)
-   (pad/print "Move number              : ~a~n" N-Avogadro        25)
-   (pad/print "Length of the whole path : ~a~n" (sub1 (expt 2 h)) 25)
+   (printf "Move number              : ~a~n"
+     (~s N-Avogadro #:min-width 25 #:align 'right))
+   (printf "Length of the whole path : ~a~n"
+     (~s (sub1 (expt 2 h)) #:min-width 25 #:align 'right))
    (printf "Number of disks  : ~s~n" h                      )
    (printf "Starting peg     : ~s~n" f                      )
    (printf "Destination peg  : ~s~n" t                      )
@@ -669,8 +679,10 @@ would make the code less easy to read.
    (define N-Avogadro #e6.02214076e23)
    (define f 0)
    (define t 2)
-   (pad/print "Move number              : ~a~n" N-Avogadro        39)
-   (pad/print "Length of the whole path : ~a~n" (sub1 (expt 3 h)) 39)
+   (printf "Move number              : ~a~n"
+     (~s N-Avogadro #:min-width 39 #:align 'right))
+   (printf "Length of the whole path : ~a~n"
+     (~s (sub1 (expt 3 h)) #:min-width 39 #:align 'right))
    (printf "Number of disks  : ~s~n" h                      )
    (printf "Starting peg     : ~s~n" f                      )
    (printf "Destination peg  : ~s~n" t                      )
