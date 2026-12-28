@@ -63,10 +63,13 @@ except while being moved it always is at a peg.
 @section[#:style '(unnumbered)]{How to play}
 @defproc[(tower-of-hanoi) void?]{
  Opens a GUI (graphical user interface) for playing the game of the
- @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}.
- @nb{It looks} like this:
+ @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}:
+ @nb{It looks like this:}
  @elemtag["figure"]
- @inset{@image["gui-pict.gif" #:scale 0.50]}
+ @image["gui-pict.gif" #:scale 0.50]
+ The width of the GUI is 1540 pixels,
+ the height 494 pixels,
+ title bar and border not included.
  The user can instruct the GUI which action to take by clicking one of the blue buttons
  or nearby a peg.
  The actions are described in the sections to follow.
@@ -74,10 +77,7 @@ except while being moved it always is at a peg.
  in which case it turns white.
  For some actions the GUI asks a question in a separate modal dialog.
  While a modal dialog is open,
- mouse@element['roman ?-]clicks other than in the dialog are ignored.
- The width of the GUI is 1540 pixels,
- the height 494 pixels,
- title bar and border not included.}
+ mouse@element['roman ?-]clicks other than in the dialog are ignored.}
 @defparam[idle-limit time (integer-in 1 10080) #:value 10]{
  When the GUI is waiting for a mouse@element['roman ?-]click or an answer to a modal dialog
  but receives no response within @racket[time] minutes, the GUI aborts.
