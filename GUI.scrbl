@@ -7,6 +7,7 @@
    (for-syntax racket))
 @(define-for-syntax local #f)
 @(printf "Directory: ~s~n" (path->string (current-directory)))
+@(flush-output)
 @(define-syntax-rule
    (Interaction x ...)
    (interaction/no-prompt
@@ -402,7 +403,7 @@ This shortest solution is unique. All other solutions require more moves.
      (else
        (printf " ~n~s path with ~s disks~n" mode h)
        (printf "from peg ~s to peg ~s~n" f t)))
-   (printf "Initial distribution ~s~n" distr)
+   (printf "Initial distribution ~s~n" (make-vector h f))
    (print-line)
    (printf "move disk from onto  distribution~n")
    (print-line)
@@ -414,7 +415,6 @@ This shortest solution is unique. All other solutions require more moves.
  (code:comment " ")
  (code:comment #,(smaller "Check the path length and the final distribution."))
  (code:comment #,(smaller "Also check that the path is not self-crossing."))
- (code:comment #,(smaller "Close the table with a line."))
  (code:comment " ")
  (define (check-path expected-length final-distr h t)
    (unless (equal? final-distr (make-list h t))
