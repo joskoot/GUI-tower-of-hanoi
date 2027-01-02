@@ -283,13 +283,7 @@ Let @tt{a(h)} be this number of moves. We have the trivial base case @tt{a(1)=1}
 This shortest solution is unique. All other solutions require more moves.
 @tabular[
  (list
-   (list "Legend" @tt{m}
-     (element #f
-       (list
-         "move number, starting from "
-         @tt{1}
-         ".")))
-   (list "" @tt{h}
+   (list "Legend" @tt{h}
      (element #f
        (list
          "height of the tower, id est the number of disks. "
