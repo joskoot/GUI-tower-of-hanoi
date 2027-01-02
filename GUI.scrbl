@@ -64,7 +64,7 @@ except while being moved it always is at a peg.
 @section[#:style '(unnumbered)]{How to play}
 @defproc[(tower-of-hanoi) void?]{
  Opens a GUI (graphical user interface) for playing the game of the
- @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}:
+ @hyperlink["https://en.wikipedia.org/wiki/Tower_of_Hanoi"]{Tower of Hanoi}.
  @nb{It looks like this:}
  @elemtag["figure"]
  @image["gui-pict.gif" #:scale 0.50]
@@ -358,8 +358,10 @@ This shortest solution is unique. All other solutions require more moves.
      (move-disk  h-1 f t)
      (short-path h-1 r t)))
  (code:comment " ")
- (code:comment #,(smaller "Record move and resulting distribution of disks."))
+ (code:comment #,(smaller "Check that the move is legal."))
+ (code:comment #,(smaller "Move the disk."))
  (code:comment #,(smaller "Record the resulting distribution in variable path."))
+ (code:comment #,(smaller "Record move and resulting distribution of disks."))
  (code:comment #,(smaller "Notice that the recorded path is in reversed order."))
  (code:comment " ")
  (define (move-disk d f t)
